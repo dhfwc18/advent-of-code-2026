@@ -1,4 +1,4 @@
-use std::{error::Error, path::PathBuf};
+use std::{error::Error, fs::read_to_string, path::PathBuf};
 
 use clap::Parser;
 
@@ -38,10 +38,23 @@ fn distance(colour1: Colours, colour2: Colours) -> i32 {
     if distance > 0 { distance } else { 6 + distance }
 }
 
+fn process_instructions(input_file: PathBuf) -> Result<i32, Box<dyn Error>> {
+    let colour_sequence: Vec<Colours> = read_to_string(&input_file)?
+        .trim()
+        .chars()
+        .map(Colours::try_from)
+        .collect::<Result<_, _>>()?;
+    let (total, _) = colour_sequence
+        .iter()
+        .fold((0, Colours::Red), |(total_distance, prev_colour), &c| {
+            (total_distance + distance(prev_colour, c), c)
+        });
+    Ok(total)
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
-    println!("{:?}", cli.input_file);
-    println!("{}", distance(Colours::Blue, Colours::Red));
-    println!("{}", distance(Colours::Blue, Colours::Green));
+    let total_distance = process_instructions(cli.input_file)?;
+    println!("total_distance: {total_distance}");
     Ok(())
 }
