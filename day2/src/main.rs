@@ -33,9 +33,15 @@ impl TryFrom<char> for Colours {
     }
 }
 
+fn distance(colour1: Colours, colour2: Colours) -> i32 {
+    let distance = (colour2 as i32) - (colour1 as i32);
+    if distance > 0 { distance } else { 6 + distance }
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     println!("{:?}", cli.input_file);
-    println!("{}", Colours::Blue as i32);
+    println!("{}", distance(Colours::Blue, Colours::Red));
+    println!("{}", distance(Colours::Blue, Colours::Green));
     Ok(())
 }
