@@ -47,6 +47,13 @@ fn process_instructions(input_file: PathBuf) -> Result<Vec<Colours>, Box<dyn Err
     Ok(colour_sequence)
 }
 
+fn sorted_instructions(instructions: &[Colours]) -> Vec<Colours> {
+    let mut sorted_instructions = instructions.to_vec();
+    sorted_instructions.sort_by_key(|&c| distance(Colours::Red, c));
+    sorted_instructions.reverse(); // Longest distance from Red first
+    sorted_instructions
+}
+
 fn total_distance_travelled(instructions: Vec<Colours>) -> i32 {
     let (total, _) = instructions
         .iter()
@@ -59,7 +66,10 @@ fn total_distance_travelled(instructions: Vec<Colours>) -> i32 {
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     let instructions = process_instructions(cli.input_file)?;
-    let total_distance_travelled = total_distance_travelled(instructions);
-    println!("total_distance: {total_distance_travelled}");
+    let sorted_instructions = sorted_instructions(&instructions);
+    let part1_distance = total_distance_travelled(instructions);
+    let part2_distance = total_distance_travelled(sorted_instructions);
+    println!("part1: {part1_distance}");
+    println!("part2: {part2_distance}");
     Ok(())
 }
