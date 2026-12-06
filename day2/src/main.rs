@@ -38,23 +38,28 @@ fn distance(colour1: Colours, colour2: Colours) -> i32 {
     if distance > 0 { distance } else { 6 + distance }
 }
 
-fn process_instructions(input_file: PathBuf) -> Result<i32, Box<dyn Error>> {
+fn process_instructions(input_file: PathBuf) -> Result<Vec<Colours>, Box<dyn Error>> {
     let colour_sequence: Vec<Colours> = read_to_string(&input_file)?
         .trim()
         .chars()
         .map(Colours::try_from)
         .collect::<Result<_, _>>()?;
-    let (total, _) = colour_sequence
+    Ok(colour_sequence)
+}
+
+fn total_distance_travelled(instructions: Vec<Colours>) -> i32 {
+    let (total, _) = instructions
         .iter()
         .fold((0, Colours::Red), |(total_distance, prev_colour), &c| {
             (total_distance + distance(prev_colour, c), c)
         });
-    Ok(total)
+    total
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
-    let total_distance = process_instructions(cli.input_file)?;
-    println!("total_distance: {total_distance}");
+    let instructions = process_instructions(cli.input_file)?;
+    let total_distance_travelled = total_distance_travelled(instructions);
+    println!("total_distance: {total_distance_travelled}");
     Ok(())
 }
