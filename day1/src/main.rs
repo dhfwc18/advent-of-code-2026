@@ -33,10 +33,15 @@ fn top_n_ids_product(sorted_ids: &[(i32, usize)], n: usize) -> i32 {
     sorted_ids.iter().take(n).map(|&(id, _)| id).product()
 }
 
+fn bottom_n_ids_product(sorted_ids: &[(i32, usize)], n: usize) -> i32 {
+    sorted_ids.iter().rev().take(n).map(|&(id, _)| id).product()
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     let id_map = read_input(cli.input_file)?;
     let sorted_ids = sorted_ids(id_map);
-    println!("answer: {}", top_n_ids_product(&sorted_ids, 3));
+    println!("part1: {}", top_n_ids_product(&sorted_ids, 3));
+    println!("part2: {}", bottom_n_ids_product(&sorted_ids, 3));
     Ok(())
 }
