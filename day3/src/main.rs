@@ -7,7 +7,7 @@ struct Cli {
     input_file: PathBuf,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Content {
     Space,
     Tree,
@@ -44,11 +44,73 @@ fn parsed_map_and_dim(
     )
 }
 
+fn find_square(
+    parsed_map: &HashMap<(usize, usize), Content>,
+    num_rows: usize,
+    num_cols: usize,
+) -> usize {
+    let mut total = 0;
+    for i in 0..num_rows {
+        for j in 0..num_cols {
+            let target = parsed_map.get(&(i, j));
+            if target == Some(&Content::Tree) {
+                total += num_square(parsed_map, i, j, &1);
+            }
+        }
+    }
+    total
+}
+
+fn num_square(
+    parsed_map: &HashMap<(usize, usize), Content>,
+    row: usize,
+    col: usize,
+    param: &usize,
+) -> usize {
+    if parsed_map.get(&(row, col)) != Some(&Content::Tree) {
+        return 0;
+    }
+
+    let other_coords = other_coords_in_square(&(row, col), *param);
+    let (is_square, is_out) =
+        other_coords
+            .iter()
+            .fold((true, false), |(is_square, is_out), coord| {
+                let mut is_tree = false;
+                let mut out_of_bound = false;
+                if parsed_map.get(&coord) == Some(&Content::Tree) {
+                    is_tree = true;
+                }
+                if parsed_map.get(&coord).is_none() {
+                    out_of_bound = true;
+                }
+                (is_square && is_tree, is_out || out_of_bound)
+            });
+    if is_out {
+        return 0;
+    }
+
+    let new_param = param + 1;
+    if is_square {
+        1 + num_square(parsed_map, row, col, &new_param)
+    } else {
+        num_square(parsed_map, row, col, &new_param)
+    }
+}
+
+fn other_coords_in_square(s_point: &(usize, usize), width: usize) -> Vec<(usize, usize)> {
+    let mut coords = Vec::new();
+    coords.push((s_point.0, s_point.1 + width));
+    coords.push((s_point.0 + width, s_point.1));
+    coords.push((s_point.0 + width, s_point.1 + width));
+    coords
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     let inputs = read_to_string(cli.input_file)?;
-    let (parsed_map, num_rows, num_col) = parsed_map_and_dim(&inputs)?;
-    println!("{:?}", parsed_map);
-    println!("{:?}", (num_rows, num_col));
+    let (parsed_map, num_rows, num_cols) = parsed_map_and_dim(&inputs)?;
+
+    println!("answer: {:?}", find_square(&parsed_map, num_rows, num_cols));
     Ok(())
 }
