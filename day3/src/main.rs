@@ -72,11 +72,7 @@ fn num_square(
     if parsed_map.get(&(row, col)) != Some(&Content::Tree) {
         return 0;
     }
-    let (is_square, is_all_out) = check_square_and_bound(parsed_map, row, col, width, &0);
-
-    if is_all_out {
-        return 0;
-    }
+    let (is_square, mut is_oob) = check_square_and_bound(parsed_map, row, col, width, &0);
 
     let mut total = 0;
     if is_square {
@@ -85,15 +81,16 @@ fn num_square(
 
     if *rotate {
         for r in 1..*width {
-            let (is_square_r, is_all_out_r) =
-                check_square_and_bound(parsed_map, row, col, width, &r);
+            let (is_square_r, is_oob_r) = check_square_and_bound(parsed_map, row, col, width, &r);
             if is_square_r {
                 total += 1;
             }
-            if is_all_out_r {
-                break;
-            }
+            is_oob = is_oob_r && is_oob
         }
+    }
+
+    if is_oob {
+        return 0;
     }
 
     let new_width = width + 1;
@@ -111,10 +108,10 @@ fn check_square_and_bound(
         return (false, true);
     };
 
-    let (is_square, is_all_out) =
+    let (is_square, is_oob) =
         other_coords
             .iter()
-            .fold((true, true), |(is_square, is_all_out), coord| {
+            .fold((true, false), |(is_square, is_oob), coord| {
                 let mut is_tree = false;
                 let mut is_out = false;
                 if parsed_map.get(&coord) == Some(&Content::Tree) {
@@ -123,9 +120,9 @@ fn check_square_and_bound(
                 if parsed_map.get(&coord).is_none() {
                     is_out = true;
                 }
-                (is_square && is_tree, is_all_out && is_out)
+                (is_square && is_tree, is_oob || is_out)
             });
-    (is_square, is_all_out)
+    (is_square, is_oob)
 }
 
 fn other_coords_in_square(
