@@ -50,11 +50,53 @@ fn parsed_line(line: &str) -> Result<Vec<Colours>, Box<dyn Error>> {
     })
 }
 
+fn min_instruction_vec(parsed_input: Vec<Vec<Colours>>) -> Vec<usize> {
+    parsed_input
+        .iter()
+        .map(|c_vec| min_instruction(c_vec))
+        .collect()
+}
+
+fn min_instruction(colour_vec: &Vec<Colours>) -> usize {
+    let mut pattern: Vec<Colours> = Vec::new();
+    check_pattern(&colour_vec, &mut pattern).len()
+}
+
+fn check_pattern(target: &Vec<Colours>, pattern: &mut Vec<Colours>) -> Vec<Colours> {
+    let mut next = pattern.clone();
+
+    let pat_len = pattern.len();
+
+    if pat_len == 0 {
+        next.push(target[pat_len]);
+        return check_pattern(target, &mut next);
+    }
+
+    let is_match = target
+        .chunks(pat_len)
+        .all(|chunk| pattern.iter_mut().zip(chunk).all(|(p, t)| is_eq(*t, p)));
+
+    if is_match {
+        next
+    } else {
+        next.push(target[pat_len]);
+        return check_pattern(target, &mut next);
+    }
+}
+
+fn is_eq(t: Colours, p: &mut Colours) -> bool {
+    if *p == Colours::Unknown && t != Colours::Unknown {
+        *p = t;
+    }
+    (t == *p) || t == Colours::Unknown
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     let input_str = read_to_string(cli.input_file)?;
-    let parsed_input = parsed_input(input_str);
-    println!("{:?}", parsed_input);
+    let parsed_input = parsed_input(input_str)?;
+    let min_instruction_vec = min_instruction_vec(parsed_input);
+    println!("{:?}", min_instruction_vec.iter().sum::<usize>());
 
     Ok(())
 }
