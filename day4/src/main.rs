@@ -50,11 +50,16 @@ fn parsed_line(line: &str) -> Result<Vec<Colours>, Box<dyn Error>> {
     })
 }
 
-fn min_instruction_vec(parsed_input: Vec<Vec<Colours>>) -> Vec<usize> {
+fn min_instruction_vec(parsed_input: &Vec<Vec<Colours>>) -> Vec<usize> {
     parsed_input
         .iter()
         .map(|c_vec| min_instruction(c_vec))
         .collect()
+}
+
+fn min_instruction_oneline(parsed_input: &Vec<Vec<Colours>>) -> usize {
+    let flat = parsed_input.iter().flatten().map(|c| *c).collect();
+    min_instruction(&flat)
 }
 
 fn min_instruction(colour_vec: &Vec<Colours>) -> usize {
@@ -95,8 +100,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     let input_str = read_to_string(cli.input_file)?;
     let parsed_input = parsed_input(input_str)?;
-    let min_instruction_vec = min_instruction_vec(parsed_input);
-    println!("{:?}", min_instruction_vec.iter().sum::<usize>());
+    let min_instruction_vec = min_instruction_vec(&parsed_input);
+    let min_instruction_oneline = min_instruction_oneline(&parsed_input);
+    println!("part 1: {:?}", min_instruction_vec.iter().sum::<usize>());
+    println!("part 2: {:?}", min_instruction_oneline);
 
     Ok(())
 }
