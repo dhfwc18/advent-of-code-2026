@@ -32,11 +32,51 @@ fn vector_from_base(number: &i32, base: &i32) -> Vec<i32> {
     output
 }
 
+fn enter(tab: &i32, digit: &i32) -> i32 {
+    if *tab == 0 {
+        return *digit;
+    }
+    let mut vector = vector_form(tab);
+    vector.push(*digit);
+    number_form(&vector)
+}
+
+fn mult(tab: &i32, digit: &i32) -> i32 {
+    *tab * *digit
+}
+
+fn div(tab: &i32, digit: &i32) -> i32 {
+    *tab / *digit
+}
+
+fn replace(tab: &i32, f_digit: &i32, t_digit: &i32) -> i32 {
+    let mut vector = vector_form(tab);
+    for digit in &mut vector {
+        if digit == f_digit {
+            *digit = *t_digit;
+        }
+    }
+    number_form(&vector)
+}
+
+fn oct(tab: &i32) -> i32 {
+    let vector = vector_from_base(tab, &8);
+    number_form(&vector)
+}
+
+fn bksp(tab: &i32) -> i32 {
+    let mut vector = vector_form(tab);
+    vector.pop();
+    number_form(&vector)
+}
+
 fn main() {
     let number = 123;
-    let vector = vector_form(&number);
-    let same_number = number_form(&vector);
-    println!("{:?}", same_number)
+    let result = div(
+        &mult(&replace(&bksp(&oct(&enter(&number, &1))), &2, &3), &2),
+        &2,
+    );
+    println!("{}", result)
 }
 
 #[cfg(test)]
@@ -70,5 +110,40 @@ mod test {
         let vector = vector_form(&number);
         let same_number = number_form(&vector);
         assert_eq!(same_number, number, "{same_number} != {number}")
+    }
+
+    #[test]
+    fn test_enter_from_0_create_digit_correctly() {
+        let number = 0;
+        let new = enter(&number, &1);
+        assert_eq!(1, new, "{new} != 1")
+    }
+
+    #[test]
+    fn test_enter_from_existing_add_digit_correctly() {
+        let number = 12;
+        let new = enter(&number, &3);
+        assert_eq!(123, new, "{new} != 123")
+    }
+
+    #[test]
+    fn test_replace_switch_digits_correctly() {
+        let number = 123;
+        let replaced = replace(&number, &2, &3);
+        assert_eq!(133, replaced, "{replaced} != 133")
+    }
+
+    #[test]
+    fn test_oct_convert_number_to_octal() {
+        let number = 123;
+        let octal = oct(&number);
+        assert_eq!(173, octal, "{octal} != 173")
+    }
+
+    #[test]
+    fn test_bksp_drop_last_digit_correctly() {
+        let number = 123;
+        let bksped = bksp(&number);
+        assert_eq!(12, bksped, "{bksped} != 12")
     }
 }
