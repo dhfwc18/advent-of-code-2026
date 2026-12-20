@@ -1,0 +1,109 @@
+use crate::digits::Digit;
+use std::{error::Error, str::FromStr};
+
+#[derive(Debug)]
+pub struct Enter {
+    pub digit: Digit,
+}
+
+impl FromStr for Enter {
+    type Err = Box<dyn Error>;
+
+    fn from_str(button: &str) -> Result<Self, Self::Err> {
+        let digit = button.trim().parse::<u32>()?;
+
+        Ok(Enter {
+            digit: Digit::new(digit)?,
+        })
+    }
+}
+
+#[derive(Debug)]
+pub struct Mult_ {
+    pub digit: Digit,
+}
+
+impl FromStr for Mult_ {
+    type Err = Box<dyn Error>;
+
+    fn from_str(button: &str) -> Result<Self, Self::Err> {
+        let d = button.strip_prefix('*').ok_or("failed to parse command")?;
+        let digit = d.trim().parse::<u32>()?;
+
+        Ok(Mult_ {
+            digit: Digit::new(digit)?,
+        })
+    }
+}
+
+#[derive(Debug)]
+pub struct Div_ {
+    pub digit: Digit,
+}
+
+impl FromStr for Div_ {
+    type Err = Box<dyn Error>;
+
+    fn from_str(button: &str) -> Result<Self, Self::Err> {
+        let d = button.strip_prefix('/').ok_or("failed to parse command")?;
+        let digit = d.trim().parse::<u32>()?;
+
+        Ok(Div_ {
+            digit: Digit::new(digit)?,
+        })
+    }
+}
+
+#[derive(Debug)]
+pub struct Replace {
+    pub f_digit: Digit,
+    pub t_digit: Digit,
+}
+
+impl FromStr for Replace {
+    type Err = Box<dyn Error>;
+
+    fn from_str(button: &str) -> Result<Self, Self::Err> {
+        let (f, t) = button.split_once("->").ok_or("fail to parse command")?;
+
+        let f_digit = f.trim().parse::<u32>()?;
+        let t_digit = t.trim().parse::<u32>()?;
+        Ok(Replace {
+            f_digit: Digit::new(f_digit)?,
+            t_digit: Digit::new(t_digit)?,
+        })
+    }
+}
+
+#[derive(Debug)]
+pub enum Buttons {
+    Enter(Enter),
+    Mult_(Mult_),
+    Div_(Div_),
+    Replace(Replace),
+    Oct,
+    Bksp,
+}
+
+impl FromStr for Buttons {
+    type Err = Box<dyn Error>;
+
+    fn from_str(raw: &str) -> Result<Self, Self::Err> {
+        let button = get_button_from_string(raw);
+        match button.as_str() {
+            button if button.contains("->") => Ok(Buttons::Replace(button.parse()?)),
+            button if button.contains("*") => Ok(Buttons::Mult_(button.parse()?)),
+            button if button.contains("/") => Ok(Buttons::Div_(button.parse()?)),
+            "oct" => Ok(Buttons::Oct),
+            "bksp" => Ok(Buttons::Bksp),
+            _ => Ok(Buttons::Enter(button.parse()?)),
+        }
+    }
+}
+
+fn get_button_from_string(raw: &str) -> String {
+    raw.strip_prefix('[')
+        .and_then(|s| s.strip_suffix(']'))
+        .map(|char| char.to_lowercase())
+        .unwrap()
+}
