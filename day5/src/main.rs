@@ -131,28 +131,33 @@ fn bksp_ops(curr_set: &HashSet<i32>) -> HashSet<i32> {
     new_items
 }
 
-fn apply_set_of_ops(ops_set: &Vec<fn(&HashSet<i32>) -> HashSet<i32>>) -> HashSet<i32> {
+fn ops_sets<F: Copy>(ops: &[F], num: usize) -> Vec<Vec<F>> {
+    (0..num)
+        .map(|_| ops.iter().copied())
+        .multi_cartesian_product()
+        .collect()
+}
+
+fn apply_ops_sets(ops_sets: &[Vec<fn(&HashSet<i32>) -> HashSet<i32>>]) -> HashSet<i32> {
+    ops_sets
+        .iter()
+        .fold(HashSet::<i32>::new(), |curr_set, ops_set| {
+            curr_set.union(&apply_ops(ops_set)).copied().collect()
+        })
+}
+
+fn apply_ops(ops_set: &[fn(&HashSet<i32>) -> HashSet<i32>]) -> HashSet<i32> {
     ops_set
         .iter()
         .fold(HashSet::from([0]), |curr_set, _ops| _ops(&curr_set))
 }
 
 fn main() {
-    let _ops: Vec<fn(&HashSet<i32>) -> HashSet<i32>> =
+    let all_ops: Vec<fn(&HashSet<i32>) -> HashSet<i32>> =
         vec![enter_ops, replace_ops, mult_ops, div_ops, oct_ops, bksp_ops];
-    let ops_sets: Vec<Vec<fn(&HashSet<i32>) -> HashSet<i32>>> = (0..3)
-        .map(|_| _ops.iter().copied())
-        .multi_cartesian_product()
-        .collect();
-    let results = ops_sets
-        .iter()
-        .fold(HashSet::<i32>::new(), |curr_set, ops_set| {
-            curr_set
-                .union(&apply_set_of_ops(ops_set))
-                .copied()
-                .collect()
-        });
-    println!("{:?}", results)
+    let all_ops_sets = ops_sets(&all_ops, 3);
+    let all_reachables = apply_ops_sets(&all_ops_sets);
+    println!("{:?}", all_reachables)
 }
 
 #[cfg(test)]
