@@ -1,3 +1,6 @@
+use itertools::Itertools;
+use std::collections::HashSet;
+
 fn number_form(vector: &[i32]) -> i32 {
     let power = vector.len();
     let (_, total) = vector
@@ -41,14 +44,6 @@ fn enter(tab: &i32, digit: &i32) -> i32 {
     number_form(&vector)
 }
 
-fn mult(tab: &i32, digit: &i32) -> i32 {
-    *tab * *digit
-}
-
-fn div(tab: &i32, digit: &i32) -> i32 {
-    *tab / *digit
-}
-
 fn replace(tab: &i32, f_digit: &i32, t_digit: &i32) -> i32 {
     let mut vector = vector_form(tab);
     for digit in &mut vector {
@@ -70,13 +65,94 @@ fn bksp(tab: &i32) -> i32 {
     number_form(&vector)
 }
 
+fn enter_ops(curr_set: &HashSet<i32>) -> HashSet<i32> {
+    let mut new_items: HashSet<i32> = HashSet::new();
+    for tab in curr_set {
+        for i in 0..(9 + 1) {
+            let new = enter(&tab, &i);
+            new_items.insert(new);
+        }
+    }
+    new_items
+}
+
+fn replace_ops(curr_set: &HashSet<i32>) -> HashSet<i32> {
+    let mut new_items: HashSet<i32> = HashSet::new();
+    for tab in curr_set {
+        for i in 0..(9 + 1) {
+            for j in 0..(9 + 1) {
+                if i != j {
+                    let new = replace(tab, &i, &j);
+                    new_items.insert(new);
+                }
+            }
+        }
+    }
+    new_items
+}
+
+fn mult_ops(curr_set: &HashSet<i32>) -> HashSet<i32> {
+    let mut new_items: HashSet<i32> = HashSet::new();
+    for tab in curr_set {
+        for i in 0..(9 + 1) {
+            let new = i * tab;
+            new_items.insert(new);
+        }
+    }
+    new_items
+}
+
+fn div_ops(curr_set: &HashSet<i32>) -> HashSet<i32> {
+    let mut new_items: HashSet<i32> = HashSet::new();
+    for tab in curr_set {
+        for i in 1..(9 + 1) {
+            let new = tab / i;
+            new_items.insert(new);
+        }
+    }
+    new_items
+}
+
+fn oct_ops(curr_set: &HashSet<i32>) -> HashSet<i32> {
+    let mut new_items: HashSet<i32> = HashSet::new();
+    for tab in curr_set {
+        let new = oct(tab);
+        new_items.insert(new);
+    }
+    new_items
+}
+
+fn bksp_ops(curr_set: &HashSet<i32>) -> HashSet<i32> {
+    let mut new_items: HashSet<i32> = HashSet::new();
+    for tab in curr_set {
+        let new = bksp(tab);
+        new_items.insert(new);
+    }
+    new_items
+}
+
+fn apply_set_of_ops(ops_set: &Vec<fn(&HashSet<i32>) -> HashSet<i32>>) -> HashSet<i32> {
+    ops_set
+        .iter()
+        .fold(HashSet::from([0]), |curr_set, _ops| _ops(&curr_set))
+}
+
 fn main() {
-    let number = 123;
-    let result = div(
-        &mult(&replace(&bksp(&oct(&enter(&number, &1))), &2, &3), &2),
-        &2,
-    );
-    println!("{}", result)
+    let _ops: Vec<fn(&HashSet<i32>) -> HashSet<i32>> =
+        vec![enter_ops, replace_ops, mult_ops, div_ops, oct_ops, bksp_ops];
+    let ops_sets: Vec<Vec<fn(&HashSet<i32>) -> HashSet<i32>>> = (0..3)
+        .map(|_| _ops.iter().copied())
+        .multi_cartesian_product()
+        .collect();
+    let results = ops_sets
+        .iter()
+        .fold(HashSet::<i32>::new(), |curr_set, ops_set| {
+            curr_set
+                .union(&apply_set_of_ops(ops_set))
+                .copied()
+                .collect()
+        });
+    println!("{:?}", results)
 }
 
 #[cfg(test)]
