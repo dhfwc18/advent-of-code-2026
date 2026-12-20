@@ -1,4 +1,7 @@
-use crate::digits::Digit;
+use crate::{
+    calcs::{bksp, enter, oct, replace},
+    digits::Digit,
+};
 use std::{error::Error, str::FromStr};
 
 #[derive(Debug)]
@@ -15,6 +18,13 @@ impl FromStr for Enter {
         Ok(Enter {
             digit: Digit::new(digit)?,
         })
+    }
+}
+
+impl Enter {
+    pub fn apply(&self, tab: &i32) -> i32 {
+        let digit = self.digit.get() as i32;
+        enter(tab, &digit)
     }
 }
 
@@ -36,6 +46,13 @@ impl FromStr for Mult_ {
     }
 }
 
+impl Mult_ {
+    pub fn apply(&self, tab: &i32) -> i32 {
+        let digit = self.digit.get() as i32;
+        tab * digit
+    }
+}
+
 #[derive(Debug)]
 pub struct Div_ {
     pub digit: Digit,
@@ -51,6 +68,13 @@ impl FromStr for Div_ {
         Ok(Div_ {
             digit: Digit::new(digit)?,
         })
+    }
+}
+
+impl Div_ {
+    pub fn apply(&self, tab: &i32) -> i32 {
+        let digit = self.digit.get() as i32;
+        tab / digit
     }
 }
 
@@ -72,6 +96,14 @@ impl FromStr for Replace {
             f_digit: Digit::new(f_digit)?,
             t_digit: Digit::new(t_digit)?,
         })
+    }
+}
+
+impl Replace {
+    pub fn apply(&self, tab: &i32) -> i32 {
+        let f_digit = self.f_digit.get() as i32;
+        let t_digit = self.t_digit.get() as i32;
+        replace(tab, &f_digit, &t_digit)
     }
 }
 
@@ -97,6 +129,19 @@ impl FromStr for Buttons {
             "oct" => Ok(Buttons::Oct),
             "bksp" => Ok(Buttons::Bksp),
             _ => Ok(Buttons::Enter(button.parse()?)),
+        }
+    }
+}
+
+impl Buttons {
+    pub fn apply(&self, tab: &i32) -> i32 {
+        match self {
+            Buttons::Enter(e) => e.apply(tab),
+            Buttons::Mult_(m) => m.apply(tab),
+            Buttons::Div_(d) => d.apply(tab),
+            Buttons::Replace(r) => r.apply(tab),
+            Buttons::Oct => oct(tab),
+            Buttons::Bksp => bksp(tab),
         }
     }
 }
