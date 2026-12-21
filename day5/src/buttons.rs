@@ -4,7 +4,7 @@ use crate::{
 };
 use std::{error::Error, str::FromStr};
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub struct Enter {
     pub digit: Digit,
 }
@@ -28,7 +28,7 @@ impl Enter {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub struct Mult_ {
     pub digit: Digit,
 }
@@ -53,7 +53,7 @@ impl Mult_ {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub struct Div_ {
     pub digit: Digit,
 }
@@ -78,7 +78,7 @@ impl Div_ {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub struct Replace {
     pub f_digit: Digit,
     pub t_digit: Digit,
@@ -107,7 +107,7 @@ impl Replace {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub enum Buttons {
     Enter(Enter),
     Mult_(Mult_),
