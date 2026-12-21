@@ -42,6 +42,10 @@ pub fn enter(tab: &i32, digit: &i32) -> i32 {
 }
 
 pub fn replace(tab: &i32, f_digit: &i32, t_digit: &i32) -> i32 {
+    // Zero edge case the vector is empty and replace won't work.
+    if *tab == 0 {
+        return *t_digit;
+    }
     let mut vector = vector_form(tab);
     for digit in &mut vector {
         if digit == f_digit {
@@ -114,6 +118,13 @@ mod test {
         let number = 123;
         let replaced = replace(&number, &2, &3);
         assert_eq!(133, replaced, "{replaced} != 133")
+    }
+
+    #[test]
+    fn test_replace_switch_0_correctly() {
+        let number = 0;
+        let replaced = replace(&number, &0, &3);
+        assert_eq!(3, replaced, "{replaced} != 3")
     }
 
     #[test]
