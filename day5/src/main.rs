@@ -1,10 +1,7 @@
 use std::{error::Error, fs::read_to_string, path::PathBuf};
 
 use clap::Parser;
-use day5::{
-    buttons::Buttons,
-    helpers::{apply_combinations, multi_size_combinations},
-};
+use day5::{buttons::Buttons, scheduler::apply_schedule};
 
 #[derive(Debug, Parser)]
 struct Cli {
@@ -19,8 +16,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     let input_str = read_to_string(cli.input_file)?;
     let inputs = parsed_inputs(&input_str)?;
-    let combinations = multi_size_combinations(&inputs, 3);
-    let results = apply_combinations(&combinations);
-    println!("{:?}", results.iter().sum::<i32>());
+    let p1_results = apply_schedule(&inputs, 3, None);
+    let p2_results = apply_schedule(&inputs, None, 999);
+    println!("part 1: {:?}", p1_results.iter().sum::<i32>());
+    println!("part 2: {:?}", p2_results.iter().sum::<i32>());
     Ok(())
 }
