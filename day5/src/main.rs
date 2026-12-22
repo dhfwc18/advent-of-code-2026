@@ -1,7 +1,6 @@
-use std::{error::Error, fs::read_to_string, path::PathBuf};
-
 use clap::Parser;
 use day5::{buttons::Buttons, scheduler::apply_schedule};
+use std::{error::Error, fs::read_to_string, path::PathBuf};
 
 #[derive(Debug, Parser)]
 struct Cli {
