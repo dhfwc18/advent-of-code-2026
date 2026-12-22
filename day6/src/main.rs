@@ -51,10 +51,59 @@ fn find_or_create_node(tally: &mut HashMap<u32, Vec<u32>>, point: u32) -> &mut V
     tally.entry(point).or_insert(Vec::<u32>::new())
 }
 
+fn is_edge(tally: &HashMap<u32, Vec<u32>>, node: &u32) -> bool {
+    tally[node].len() == 3
+}
+
+fn s_distance_to_edge(tally: &HashMap<u32, Vec<u32>>, node: &u32, prev: &u32) -> usize {
+    if is_edge(tally, node) {
+        return 0;
+    }
+
+    let options = &tally[node];
+    let prev_options = &tally[prev];
+
+    options
+        .iter()
+        .filter(|next| *next != prev)
+        .find(|next| !next_to_prev_options(tally, node, next, prev_options))
+        .map(|next| s_distance_to_edge(tally, next, node))
+        .unwrap()
+        + 1
+}
+
+fn next_to_prev_options(
+    tally: &HashMap<u32, Vec<u32>>,
+    node: &u32,
+    next: &u32,
+    prev_options: &[u32],
+) -> bool {
+    let next_opts = &tally[next];
+    prev_options
+        .iter()
+        .filter(|opt| *opt != node)
+        .any(|opt| next_opts.contains(opt))
+}
+
+fn find_centre(tally: &HashMap<u32, Vec<u32>>) -> &u32 {
+    let reference = tally.clone();
+    tally
+        .iter()
+        .filter(|(_, options)| options.len() == 4)
+        .find(|(node, options)| {
+            options.windows(2).all(|option| {
+                s_distance_to_edge(&reference, &option[0], &node)
+                    == s_distance_to_edge(&reference, &option[1], &node)
+            })
+        })
+        .map(|(node, _)| node)
+        .unwrap()
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     let input_str = read_to_string(cli.input_file)?;
     let parsed_input = parsed_input(input_str);
-    println!("{:?}", parsed_input);
+    println!("{:?}", find_centre(&parsed_input));
     Ok(())
 }
