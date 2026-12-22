@@ -1,6 +1,5 @@
-use std::collections::HashSet;
-
 use crate::buttons::Buttons;
+use std::collections::HashSet;
 
 pub fn apply_schedule(
     options: &[Buttons],
