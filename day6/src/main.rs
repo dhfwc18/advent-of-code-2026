@@ -1,5 +1,10 @@
 use clap::Parser;
-use std::{collections::HashMap, error::Error, fs::read_to_string, path::PathBuf};
+use std::{
+    collections::{HashMap, HashSet},
+    error::Error,
+    fs::read_to_string,
+    path::PathBuf,
+};
 
 #[derive(Debug, Parser)]
 struct Cli {
@@ -55,21 +60,36 @@ fn is_edge(tally: &HashMap<u32, Vec<u32>>, node: &u32) -> bool {
     tally[node].len() == 3
 }
 
-fn s_distance_to_edge(tally: &HashMap<u32, Vec<u32>>, node: &u32, prev: &u32) -> usize {
+/// Return a set of nodes that form a straight line from the first node, prev pair to
+/// the edge of the grid.
+fn straight_line_to_edge(tally: &HashMap<u32, Vec<u32>>, node: &u32, prev: &u32) -> HashSet<u32> {
+    let out = HashSet::from([*node]);
+
     if is_edge(tally, node) {
-        return 0;
+        return out;
     }
 
+    let next_node = next_point_in_straight_line(tally, node, prev);
+    let out = out
+        .union(&straight_line_to_edge(tally, next_node, node))
+        .copied()
+        .collect();
+
+    out
+}
+
+fn next_point_in_straight_line<'a>(
+    tally: &'a HashMap<u32, Vec<u32>>,
+    node: &u32,
+    prev: &u32,
+) -> &'a u32 {
     let options = &tally[node];
     let prev_options = &tally[prev];
-
     options
         .iter()
         .filter(|next| *next != prev)
         .find(|next| !next_to_prev_options(tally, node, next, prev_options))
-        .map(|next| s_distance_to_edge(tally, next, node))
         .unwrap()
-        + 1
 }
 
 fn next_to_prev_options(
@@ -92,8 +112,8 @@ fn find_centre(tally: &HashMap<u32, Vec<u32>>) -> &u32 {
         .filter(|(_, options)| options.len() == 4)
         .find(|(node, options)| {
             options.windows(2).all(|option| {
-                s_distance_to_edge(&reference, &option[0], &node)
-                    == s_distance_to_edge(&reference, &option[1], &node)
+                straight_line_to_edge(&reference, &option[0], &node).len()
+                    == straight_line_to_edge(&reference, &option[1], &node).len()
             })
         })
         .map(|(node, _)| node)
