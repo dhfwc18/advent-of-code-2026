@@ -3,20 +3,33 @@ use std::{
     collections::{HashMap, HashSet},
     error::Error,
     fs::read_to_string,
+    num::ParseIntError,
     path::PathBuf,
 };
 
 #[derive(Debug, Parser)]
 struct Cli {
     input_file: PathBuf,
+    sup_file: PathBuf,
 }
 
-fn parsed_input(input_str: String) -> HashMap<u32, Vec<u32>> {
+fn parsed_input(input_str: &str) -> HashMap<u32, Vec<u32>> {
     let tally: HashMap<u32, Vec<u32>> = HashMap::new();
     input_str.lines().fold(tally, |mut tally, line| {
         parsed_line(&mut tally, line);
         tally
     })
+}
+
+fn parsed_supplementary(sup_str: &str) -> Result<Vec<Vec<i32>>, ParseIntError> {
+    sup_str
+        .lines()
+        .map(|line| {
+            line.split(',')
+                .map(|s| s.trim().parse::<i32>())
+                .collect::<Result<Vec<i32>, _>>()
+        })
+        .collect()
 }
 
 fn parsed_line(tally: &mut HashMap<u32, Vec<u32>>, line: &str) {
@@ -216,14 +229,14 @@ fn points_to_search(
 
 fn find_coordinates(
     tally: &HashMap<u32, Vec<u32>>,
-    ref_1: Vec<i32>,
-    ref_2: Vec<i32>,
-    ref_3: Vec<i32>,
+    ref_1: &[i32],
+    ref_2: &[i32],
+    ref_3: &[i32],
     node: &u32,
 ) -> Vec<i32> {
-    let r1_points = points_to_search(tally, node, &1, &ref_1);
-    let r2_points = points_to_search(tally, node, &2, &ref_2);
-    let r3_points = points_to_search(tally, node, &3, &ref_3);
+    let r1_points = points_to_search(tally, node, &1, ref_1);
+    let r2_points = points_to_search(tally, node, &2, ref_2);
+    let r3_points = points_to_search(tally, node, &3, ref_3);
     r1_points
         .intersection(&r2_points)
         .find(|n| r3_points.contains(*n))
@@ -234,13 +247,15 @@ fn find_coordinates(
 fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
     let input_str = read_to_string(cli.input_file)?;
-    let parsed_input = parsed_input(input_str);
+    let parsed_input = parsed_input(&input_str);
+    let sup_str = read_to_string(cli.sup_file)?;
+    let parsed_sup = parsed_supplementary(&sup_str)?;
     println!("part 1: {:?}", find_centre(&parsed_input));
     let part2_results = find_coordinates(
         &parsed_input,
-        vec![47, 30],
-        vec![29, 59],
-        vec![56, 35],
+        &parsed_sup[0],
+        &parsed_sup[1],
+        &parsed_sup[2],
         &2026,
     );
 
